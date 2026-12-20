@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management System</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --soft: #f5f7fc;
+    --fg: #1b2559;
+    --muted: #8491a7;
+    --line: #e8edf6;
+    --field: #ffffff;
+    --side: #0f1b2d;
+    --side-fg: #aab6cb;
+    --side-head: #6f7e96;
+    --side-active: #1c2b44;
+    --accent: #3b6cf6;
+    --accent-soft: #eef3ff;
+    --accent-fg: #ffffff;
+    --purple: #7a5af8;
+    --shadow: 0 1px 2px rgba(27, 37, 89, .04), 0 6px 18px rgba(27, 37, 89, .05);
+    --danger: #d64545;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #131d2e;
+    --soft: #182338;
+    --fg: #e7ecf6;
+    --muted: #8e9bb3;
+    --line: #22304a;
+    --field: #0f1828;
+    --side: #070d18;
+    --side-fg: #9aa8c0;
+    --side-head: #56647d;
+    --side-active: #16233a;
+    --accent: #5b86ff;
+    --accent-soft: #1a2a4f;
+    --purple: #9b86ff;
+    --shadow: none;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .ic { width: 18px; height: 18px; flex: 0 0 18px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 15px; margin: 0 0 4px; font-weight: 700; }
+  .sub { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+  .app > * { min-width: 0; }
+
+  /* Sidebar */
+  aside {
+    background: var(--side);
+    color: var(--side-fg);
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 20px; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 12px; flex: 0 0 40px;
+    background: linear-gradient(135deg, #5b86ff, #7a5af8);
+    display: grid; place-items: center; color: #fff;
+  }
+  .brand b { color: #fff; font-size: 15px; display: block; line-height: 1.2; }
+  .brand small { font-size: 12px; color: var(--side-fg); opacity: .8; }
+  .nav-h {
+    font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--side-head); padding: 18px 12px 6px; font-weight: 700;
+  }
+  .nav button {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 10px 12px; border-radius: 10px; background: none; border: 0;
+    color: var(--side-fg); font: inherit; font-weight: 500; text-align: left; cursor: pointer;
+  }
+  .nav button:hover { color: #fff; background: rgba(255, 255, 255, .04); }
+  .nav button[aria-current="page"] { background: var(--side-active); color: #fff; font-weight: 600; }
+  .side-user {
+    margin-top: auto; display: flex; align-items: center; gap: 10px;
+    padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, .05);
+  }
+  .side-user b { color: #fff; font-size: 13px; display: block; line-height: 1.2; }
+  .side-user small { font-size: 12px; color: var(--side-fg); opacity: .8; }
+
+  /* Shell */
+  .shell { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 14px 26px; background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .crumb { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .crumb b { color: var(--fg); font-weight: 600; }
+  .gsearch {
+    flex: 1; min-width: 180px; max-width: 420px; display: flex; align-items: center; gap: 8px;
+    background: var(--soft); border-radius: 10px; padding: 0 12px; color: var(--muted);
+  }
+  .gsearch input { background: transparent; border: 0; padding: 9px 0; color: var(--fg); font: inherit; width: 100%; outline: none; }
+  .tb-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--accent); }
+  .me { display: flex; align-items: center; gap: 10px; padding-left: 12px; margin-left: 4px; border-left: 1px solid var(--line); }
+  .me b { display: block; font-size: 13px; line-height: 1.2; }
+  .me small { font-size: 12px; color: var(--muted); }
+
+  .content { padding: 26px 28px 40px; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .link { color: var(--accent); font-weight: 600; font-size: 13px; background: none; border: 0; cursor: pointer; font: inherit; padding: 0; }
+
+  .hero {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    border-left: 4px solid var(--purple); padding: 22px 24px;
+  }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .stat { display: flex; align-items: center; gap: 16px; margin: 0; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .stat .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .stat .s { font-size: 12px; color: var(--green); font-weight: 600; }
+  .tile {
+    width: 46px; height: 46px; border-radius: 14px; flex: 0 0 46px;
+    display: grid; place-items: center;
+  }
+  .t-b { background: rgba(59, 108, 246, .12); color: var(--accent); }
+  .t-p { background: rgba(122, 90, 248, .14); color: var(--purple); }
+  .t-t { background: rgba(14, 155, 176, .14); color: #0e9bb0; }
+  .t-g { background: rgba(31, 154, 85, .14); color: #1f9a55; }
+  .s-green { color: var(--green) !important; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 1080px) { .two { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th {
+    font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+    font-weight: 700; background: var(--soft);
+  }
+  th:first-child { border-radius: 10px 0 0 10px; }
+  th:last-child { border-radius: 0 10px 10px 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .wrap { overflow-x: auto; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
+  .person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .person b { display: block; font-weight: 600; }
+  .person small { color: var(--muted); font-size: 12px; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex: 0 0 36px;
+    display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+  .av-0 { background: rgba(59, 108, 246, .14); color: var(--accent); }
+  .av-1 { background: rgba(122, 90, 248, .14); color: var(--purple); }
+  .av-2 { background: rgba(14, 155, 176, .14); color: #0e9bb0; }
+  .av-3 { background: rgba(31, 154, 85, .14); color: #1f9a55; }
+  .av-4 { background: rgba(194, 120, 3, .14); color: #c27803; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); white-space: nowrap;
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.good { background: rgba(31, 154, 85, .12); color: #1f9a55; }
+  .pill.warn { background: rgba(194, 120, 3, .12); color: #c27803; }
+  .pill.bad { background: rgba(214, 69, 69, .12); color: var(--danger); }
+  .pill.info { background: rgba(59, 108, 246, .12); color: var(--accent); }
+
+  .bar { height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; min-width: 90px; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); border-radius: 99px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--accent-fg); border: 1px solid transparent;
+    border-radius: 10px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: filter .12s;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn.light { background: var(--surface); color: var(--fg); border-color: var(--line); font-weight: 500; }
+  .btn.light:hover { color: var(--accent); }
+  .btn.soft { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); font-weight: 500; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .row-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .row-actions.left { justify-content: flex-start; }
+
+  input, select {
+    background: var(--field); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 12px; font: inherit; min-width: 0;
+  }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); padding: 0; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar .grow { flex: 1; min-width: 180px; }
+  .toolbar label { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button {
+    background: transparent; border: 0; padding: 6px 12px; color: var(--muted);
+    cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button[data-value="A"][aria-pressed="true"] { background: var(--danger); }
+  .seg button[data-value="L"][aria-pressed="true"] { background: #c27803; }
+  .grade-in { width: 78px; text-align: right; padding: 7px 10px; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 18px; }
+  .form-grid label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .form-grid input, .form-grid select { color: var(--fg); width: 100%; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+  /* Dialog */
+  dialog {
+    background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 16px; padding: 24px; width: min(480px, calc(100vw - 32px));
+    box-shadow: 0 20px 50px rgba(15, 27, 45, .25);
+  }
+  dialog::backdrop { background: rgba(7, 13, 24, .5); }
+  .modal-form label { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .modal-form input, .modal-form select { color: var(--fg); width: 100%; }
+  .modal-form h2 { font-size: 18px; margin-bottom: 16px; color: var(--fg); }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+  .err { color: var(--danger); font-size: 13px; margin: 0 0 10px; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--side); color: #fff; padding: 11px 18px; border-radius: 10px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; font-size: 13px; z-index: 20;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside { position: static; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: 12px; gap: 6px; }
+    .brand { padding: 0 8px 0 2px; flex: 0 0 auto; }
+    .brand > div { display: none; }
+    .nav-h, .side-user { display: none; }
+    .nav { display: flex; gap: 4px; }
+    .nav button { width: auto; white-space: nowrap; padding: 8px 12px; }
+    .content { padding: 18px 14px 32px; }
+    .topbar { padding: 12px 14px; }
+    .me div { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Config ---------- */
+  var KEY = "ums-v2";
+  var THEME_KEY = "ums-theme";
+
+  var PRESETS = {
+    university: {
+      name: "University", person: ["Student", "Students"], staff: ["Faculty member", "Faculty"],
+      unit: ["Course", "Courses"], lead: "Teacher", perf: "Grades", groupAcademic: "Academics",
+      programLabel: "Program", enrollVerb: "Enrolled", enrollBtn: "Enroll",
+      programs: ["BS Software Engineering", "BS Computer Science", "BS Electrical Engineering", "BBA", "BS Accounting & Finance"],
+      depts: ["Computer Science", "Electrical Engineering", "Business Administration", "Accounting & Finance"],
+      designations: ["Professor", "Associate Professor", "Assistant Professor", "Lecturer"]
+    },
+    school: {
+      name: "School", person: ["Student", "Students"], staff: ["Teacher", "Teachers"],
+      unit: ["Class", "Classes"], lead: "Class teacher", perf: "Results", groupAcademic: "Academics",
+      programLabel: "Grade level", enrollVerb: "Enrolled", enrollBtn: "Enroll",
+      programs: ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10"],
+      depts: ["Science", "Mathematics", "English", "Humanities"],
+      designations: ["Head Teacher", "Senior Teacher", "Teacher", "Assistant Teacher"]
+    },
+    company: {
+      name: "Company", person: ["Employee", "Employees"], staff: ["Manager", "Managers"],
+      unit: ["Project", "Projects"], lead: "Project lead", perf: "Performance", groupAcademic: "Operations",
+      programLabel: "Department", enrollVerb: "Assigned", enrollBtn: "Assign",
+      programs: ["Engineering", "Sales", "Operations", "Finance", "Human Resources"],
+      depts: ["Engineering", "Sales", "Operations", "Finance", "Human Resources"],
+      designations: ["Manager", "Senior Manager", "Team Lead", "Coordinator"]
+    }
+  };
+
+  var ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>'
+  };
+
+  var GRADE_TABLE = [[90, "A+"], [85, "A"], [80, "A-"], [75, "B+"], [70, "B"], [65, "B-"], [60, "C+"], [55, "C"], [50, "D"], [0, "F"]];
+  var PAL = ["av-0", "av-1", "av-2", "av-3", "av-4"];
+
+  /* ---------- Helpers ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var p = iso.split("-");
+    var m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return Number(p[2]) + " " + m[Number(p[1]) - 1] + " " + p[0];
+  }
+  function longToday() {
+    return new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+  }
+  function greeting() {
+    var h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  }
+  function initials(n) {
+    return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join("") || "?";
+  }
+  function avatar(name, i) { return '<span class="avatar ' + PAL[(i || 0) % 5] + '">' + esc(initials(name)) + "</span>"; }
+  function ic(n) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + "</svg>";
+  }
+  function pill(cls, text) { return '<span class="pill ' + cls + '">' + esc(text) + "</span>"; }
+  function pct(n) { return n === null ? "—" : Math.round(n) + "%"; }
+  function letterFor(total) {
+    for (var i = 0; i < GRADE_TABLE.length; i++) if (total >= GRADE_TABLE[i][0]) return GRADE_TABLE[i][1];
+    return "F";
+  }
+  function gradeClass(letter) {
+    if (letter === "F") return "bad";
+    if (letter.indexOf("C") === 0 || letter === "D") return "warn";
+    return "good";
+  }
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  /* ---------- Terminology (changes with organization type) ---------- */
+  function preset() { return PRESETS[db.settings.preset] || PRESETS.university; }
+  function P1() { return preset().person[0]; }
+  function PS() { return preset().person[1]; }
+  function S1() { return preset().staff[0]; }
+  function SS() { return preset().staff[1]; }
+  function U1() { return preset().unit[0]; }
+  function US() { return preset().unit[1]; }
+
+  /* ---------- Data ---------- */
+  function seed() {
+    var students = [
+      { id: "s1", name: "Ali Raza", roll: "SMIU-2023-001", email: "ali.raza@example.com", program: "BS Software Engineering", semester: 3, phone: "0300-1111111" },
+      { id: "s2", name: "Sana Khan", roll: "SMIU-2023-002", email: "sana.khan@example.com", program: "BS Software Engineering", semester: 3, phone: "0321-2222222" },
+      { id: "s3", name: "Hamza Qureshi", roll: "SMIU-2023-003", email: "hamza.q@example.com", program: "BS Computer Science", semester: 3, phone: "0333-3333333" },
+      { id: "s4", name: "Fatima Noor", roll: "SMIU-2024-004", email: "fatima.noor@example.com", program: "BBA", semester: 1, phone: "0312-4444444" },
+      { id: "s5", name: "Bilal Ahmed", roll: "SMIU-2024-005", email: "bilal.ahmed@example.com", program: "BS Electrical Engineering", semester: 1, phone: "0345-5555555" },
+      { id: "s6", name: "Ayesha Siddiqui", roll: "SMIU-2022-006", email: "ayesha.s@example.com", program: "BS Accounting & Finance", semester: 5, phone: "0301-6666666" }
+    ];
+    var faculty = [
+      { id: "f1", name: "Dr. Imran Shah", dept: "Computer Science", email: "imran.shah@example.com", designation: "Professor" },
+      { id: "f2", name: "Ms. Hina Javed", dept: "Computer Science", email: "hina.javed@example.com", designation: "Lecturer" },
+      { id: "f3", name: "Dr. Kashif Memon", dept: "Business Administration", email: "kashif.memon@example.com", designation: "Associate Professor" },
+      { id: "f4", name: "Mr. Zeeshan Ali", dept: "Electrical Engineering", email: "zeeshan.ali@example.com", designation: "Assistant Professor" }
+    ];
+    var courses = [
+      { id: "c1", code: "CS201", title: "Data Structures", credits: 3, facultyId: "f1", semester: 3, capacity: 40, enrolled: ["s1", "s2", "s3"] },
+      { id: "c2", code: "CS305", title: "Database Systems", credits: 3, facultyId: "f2", semester: 3, capacity: 35, enrolled: ["s1", "s2", "s3", "s6"] },
+      { id: "c3", code: "EE210", title: "Digital Logic Design", credits: 4, facultyId: "f4", semester: 1, capacity: 30, enrolled: ["s4", "s5"] },
+      { id: "c4", code: "BBA101", title: "Principles of Management", credits: 3, facultyId: "f3", semester: 1, capacity: 50, enrolled: ["s4", "s5", "s6"] }
+    ];
+    var dates = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"];
+    var att = {}, grades = {};
+    courses.forEach(function (c, ci) {
+      dates.forEach(function (d, di) {
+        var key = c.id + "|" + d;
+        att[key] = {};
+        c.enrolled.forEach(function (sid, si) {
+          att[key][sid] = (si + di + ci) % 5 === 0 ? "A" : ((si + di) % 7 === 0 ? "L" : "P");
+        });
+      });
+      c.enrolled.forEach(function (sid, si) {
+        grades[c.id + "|" + sid] = {
+          a: String(60 + ((si * 7 + ci * 5) % 35)),
+          m: String(50 + ((si * 11 + ci * 3) % 40)),
+          f: String(55 + ((si * 13 + ci * 9) % 40))
+        };
+      });
+    });
+    return {
+      settings: { orgName: "Sample Organization", preset: "university", adminName: "Admin User" },
+      students: students, faculty: faculty, courses: courses, att: att, grades: grades
+    };
+  }
+  function normalize(d) {
+    d = d || {};
+    d.settings = Object.assign({ orgName: "Sample Organization", preset: "university", adminName: "Admin User" }, d.settings || {});
+    d.students = d.students || [];
+    d.faculty = d.faculty || [];
+    d.courses = d.courses || [];
+    d.att = d.att || {};
+    d.grades = d.grades || {};
+    return d;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) { /* fall back to sample data */ }
+    return seed();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("Could not save: browser storage unavailable"); }
+  }
+
+  var db = load();
+  var state = {
+    view: "dashboard",
+    sQuery: "", sProgram: "", fQuery: "",
+    courseId: db.courses[0] ? db.courses[0].id : null,
+    attDate: todayISO(),
+    gradeCourseId: db.courses[0] ? db.courses[0].id : null
+  };
+
+  /* ---------- Derived values ---------- */
+  function facultyName(id) { var f = findById(db.faculty, id); return f ? f.name : "Unassigned"; }
+  function currentCourse(id) { return findById(db.courses, id) || db.courses[0] || null; }
+  function courseAttPct(courseId) {
+    var total = 0, present = 0;
+    Object.keys(db.att).forEach(function (k) {
+      if (k.indexOf(courseId + "|") !== 0) return;
+      Object.keys(db.att[k]).forEach(function (sid) { total++; if (db.att[k][sid] !== "A") present++; });
+    });
+    return total ? (present / total) * 100 : null;
+  }
+  function studentAttPct(courseId, sid) {
+    var total = 0, present = 0;
+    Object.keys(db.att).forEach(function (k) {
+      if (k.indexOf(courseId + "|") !== 0) return;
+      var r = db.att[k];
+      if (r[sid] === undefined) return;
+      total++;
+      if (r[sid] !== "A") present++;
+    });
+    return total ? (present / total) * 100 : null;
+  }
+  function latestDate() {
+    var best = null;
+    Object.keys(db.att).forEach(function (k) {
+      var d = k.split("|")[1];
+      if (!best || d > best) best = d;
+    });
+    return best;
+  }
+  function latestStatus(sid) {
+    var best = null;
+    Object.keys(db.att).forEach(function (k) {
+      var d = k.split("|")[1], r = db.att[k];
+      if (r[sid] !== undefined && (!best || d > best.date)) best = { date: d, status: r[sid] };
+    });
+    return best;
+  }
+  function gradeTotal(courseId, sid) {
+    var g = db.grades[courseId + "|" + sid];
+    if (!g || g.a === "" || g.m === "" || g.f === "" || g.a === undefined) return null;
+    var a = Number(g.a), m = Number(g.m), f = Number(g.f);
+    if (isNaN(a) || isNaN(m) || isNaN(f)) return null;
+    return a * 0.2 + m * 0.3 + f * 0.5;
+  }
+  function courseStatus(c) {
+    var n = c.enrolled.length;
+    if (n >= c.capacity) return pill("bad", "Full");
+    if (n / c.capacity >= 0.75) return pill("info", "Filling");
+    return pill("good", "Open");
+  }
+  function attStatusPill(s) {
+    if (s === "A") return pill("bad", "Absent");
+    if (s === "L") return pill("warn", "Late");
+    return pill("good", "Present");
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- Dialog ---------- */
+  var dlg = $("#dlg");
+  function fieldHTML(f, value) {
+    var label = "<label>" + esc(f.label);
+    if (f.type === "select") {
+      var opts = f.options.map(function (o) {
+        var val = typeof o === "object" ? o.value : o;
+        var text = typeof o === "object" ? o.label : o;
+        return '<option value="' + esc(val) + '"' + (String(val) === String(value) ? " selected" : "") + ">" + esc(text) + "</option>";
+      }).join("");
+      return label + '<select name="' + f.name + '">' + opts + "</select></label>";
+    }
+    return label + '<input name="' + f.name + '" type="' + (f.inputType || "text") + '" value="' + esc(value) + '"' +
+      (f.required ? " required" : "") + (f.min !== undefined ? ' min="' + f.min + '"' : "") +
+      (f.max !== undefined ? ' max="' + f.max + '"' : "") + "></label>";
+  }
+  function openForm(title, fields, values, onSave) {
+    dlg.innerHTML =
+      '<form class="modal-form" id="mform" novalidate><h2>' + esc(title) + "</h2>" +
+      fields.map(function (f) { return fieldHTML(f, values[f.name]); }).join("") +
+      '<p class="err" id="ferr" hidden></p>' +
+      '<div class="actions"><button type="button" class="btn light" data-close>Cancel</button>' +
+      '<button class="btn" type="submit">Save</button></div></form>';
+    $("[data-close]", dlg).addEventListener("click", function () { dlg.close(); });
+    $("#mform", dlg).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var out = {};
+      fields.forEach(function (f) {
+        var el = e.target.elements[f.name];
+        out[f.name] = el ? String(el.value).trim() : "";
+      });
+      var err = onSave(out);
+      if (err) {
+        var p = $("#ferr", dlg);
+        p.textContent = err;
+        p.hidden = false;
+      } else {
+        dlg.close();
+      }
+    });
+    dlg.showModal();
+    var first = dlg.querySelector("input, select");
+    if (first) first.focus();
+  }
+  function openConfirm(title, message, confirmLabel, onYes) {
+    dlg.innerHTML =
+      '<div class="modal-form"><h2>' + esc(title) + '</h2><p class="muted" style="margin:0 0 18px">' + esc(message) + "</p>" +
+      '<div class="actions"><button type="button" class="btn light" data-close>Cancel</button>' +
+      '<button type="button" class="btn danger" data-yes>' + esc(confirmLabel) + "</button></div></div>";
+    $("[data-close]", dlg).addEventListener("click", function () { dlg.close(); });
+    $("[data-yes]", dlg).addEventListener("click", function () { dlg.close(); onYes(); });
+    dlg.showModal();
+  }
+
+  /* ---------- Students ---------- */
+  function openStudentForm(existing) {
+    var values = existing ? Object.assign({}, existing) : { program: preset().programs[0], semester: 1 };
+    openForm(existing ? "Edit " + P1().toLowerCase() : "Add " + P1().toLowerCase(), [
+      { name: "name", label: "Full name", required: true },
+      { name: "roll", label: "ID / roll number", required: true },
+      { name: "email", label: "Email", inputType: "email" },
+      { name: "program", label: preset().programLabel, type: "select", options: preset().programs },
+      { name: "semester", label: "Semester", inputType: "number", min: 1, max: 8, required: true },
+      { name: "phone", label: "Phone" }
+    ], values, function (v) {
+      if (!v.name) return "Name is required.";
+      if (!v.roll) return "ID is required.";
+      var dup = db.students.some(function (s) {
+        return s.roll.toLowerCase() === v.roll.toLowerCase() && (!existing || s.id !== existing.id);
+      });
+      if (dup) return "Another record already uses this ID.";
+      if (v.email && v.email.indexOf("@") === -1) return "Enter a valid email address.";
+      var sem = Number(v.semester);
+      if (!sem || sem < 1 || sem > 8) return "Semester must be between 1 and 8.";
+      if (existing) {
+        Object.assign(findById(db.students, existing.id), v, { semester: sem });
+        toast(P1() + " updated");
+      } else {
+        db.students.push(Object.assign({ id: uid("s") }, v, { semester: sem }));
+        toast(P1() + " added");
+      }
+      save(); render();
+      return null;
+    });
+  }
+  function studentRows() {
+    var q = state.sQuery.toLowerCase();
+    var list = db.students.filter(function (s) {
+      var okQ = !q || s.name.toLowerCase().indexOf(q) !== -1 || s.roll.toLowerCase().indexOf(q) !== -1;
+      var okP = !state.sProgram || s.program === state.sProgram;
+      return okQ && okP;
+    });
+    if (!list.length) return '<tr><td colspan="6" class="empty">No matches found.</td></tr>';
+    return list.map(function (s, i) {
+      return "<tr><td><div class=\"person\">" + avatar(s.name, i) + "<div><b>" + esc(s.name) + "</b><small>" + esc(s.email) + "</small></div></div></td>" +
+        "<td>" + esc(s.roll) + "</td><td>" + esc(s.program) + "</td><td>" + esc(s.semester) + "</td><td>" + esc(s.phone) + "</td>" +
+        '<td><div class="row-actions"><button class="btn light sm" data-action="student-edit" data-id="' + s.id + '">Edit</button>' +
+        '<button class="btn danger sm" data-action="student-del" data-id="' + s.id + '">Delete</button></div></td></tr>';
+    }).join("");
+  }
+  function viewStudents() {
+    return pageHead(PS(), db.students.length + " total records", '<button class="btn" data-action="student-add">' + ic("plus") + " Add " + P1().toLowerCase() + "</button>") +
+      '<div class="card"><div class="toolbar">' +
+      '<div class="gsearch" style="max-width:none;flex:1;min-width:200px">' + ic("search") + '<input id="sSearch" type="search" placeholder="Search by name or ID" value="' + esc(state.sQuery) + '" aria-label="Search"></div>' +
+      '<select id="sProgram" aria-label="Filter by ' + esc(preset().programLabel) + '"><option value="">All ' + esc(preset().programLabel.toLowerCase()) + "s</option>" +
+      preset().programs.map(function (p) { return '<option value="' + esc(p) + '"' + (p === state.sProgram ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") +
+      "</select></div>" +
+      '<div class="wrap"><table><thead><tr><th>' + esc(P1()) + "</th><th>ID</th><th>" + esc(preset().programLabel) + "</th><th>Semester</th><th>Phone</th><th></th></tr></thead>" +
+      '<tbody id="sBody">' + studentRows() + "</tbody></table></div></div>";
+  }
+
+  /* ---------- Faculty ---------- */
+  function openFacultyForm(existing) {
+    var values = existing ? Object.assign({}, existing) : { dept: preset().depts[0], designation: preset().designations[preset().designations.length - 1] };
+    openForm(existing ? "Edit " + S1().toLowerCase() : "Add " + S1().toLowerCase(), [
+      { name: "name", label: "Full name", required: true },
+      { name: "dept", label: preset().programLabel, type: "select", options: preset().depts },
+      { name: "designation", label: "Designation", type: "select", options: preset().designations },
+      { name: "email", label: "Email", inputType: "email" }
+    ], values, function (v) {
+      if (!v.name) return "Name is required.";
+      if (v.email && v.email.indexOf("@") === -1) return "Enter a valid email address.";
+      if (existing) {
+        Object.assign(findById(db.faculty, existing.id), v);
+        toast(S1() + " updated");
+      } else {
+        db.faculty.push(Object.assign({ id: uid("f") }, v));
+        toast(S1() + " added");
+      }
+      save(); render();
+      return null;
+    });
+  }
+  function facultyRows() {
+    var q = state.fQuery.toLowerCase();
+    var list = db.faculty.filter(function (f) { return !q || f.name.toLowerCase().indexOf(q) !== -1 || f.dept.toLowerCase().indexOf(q) !== -1; });
+    if (!list.length) return '<tr><td colspan="5" class="empty">No matches found.</td></tr>';
+    return list.map(function (f, i) {
+      var load = db.courses.filter(function (c) { return c.facultyId === f.id; }).length;
+      return "<tr><td><div class=\"person\">" + avatar(f.name, i + 2) + "<div><b>" + esc(f.name) + "</b><small>" + esc(f.email) + "</small></div></div></td>" +
+        "<td>" + esc(f.dept) + "</td><td>" + pill("info", f.designation) + "</td>" +
+        '<td class="num">' + load + "</td>" +
+        '<td><div class="row-actions"><button class="btn light sm" data-action="faculty-edit" data-id="' + f.id + '">Edit</button>' +
+        '<button class="btn danger sm" data-action="faculty-del" data-id="' + f.id + '">Delete</button></div></td></tr>';
+    }).join("");
+  }
+  function viewFaculty() {
+    return pageHead(SS(), db.faculty.length + " team members", '<button class="btn" data-action="faculty-add">' + ic("plus") + " Add " + S1().toLowerCase() + "</button>") +
+      '<div class="card"><div class="toolbar"><div class="gsearch" style="max-width:none;flex:1">' + ic("search") +
+      '<input id="fSearch" type="search" placeholder="Search by name or department" value="' + esc(state.fQuery) + '" aria-label="Search"></div></div>' +
+      '<div class="wrap"><table><thead><tr><th>Name</th><th>' + esc(preset().programLabel) + "</th><th>Designation</th><th class=\"num\">" + esc(US()) + "</th><th></th></tr></thead>" +
+      '<tbody id="fBody">' + facultyRows() + "</tbody></table></div></div>";
+  }
+
+  /* ---------- Courses & Enrollment ---------- */
+  function openCourseForm(existing) {
+    var values = existing ? Object.assign({}, existing) : { credits: 3, capacity: 40, semester: 1, facultyId: db.faculty[0] ? db.faculty[0].id : "" };
+    var facOpts = db.faculty.map(function (f) { return { value: f.id, label: f.name }; });
+    if (!facOpts.length) facOpts = [{ value: "", label: "Add a " + S1().toLowerCase() + " first" }];
+    openForm(existing ? "Edit " + U1().toLowerCase() : "Add " + U1().toLowerCase(), [
+      { name: "code", label: U1() + " code", required: true },
+      { name: "title", label: U1() + " name", required: true },
+      { name: "credits", label: "Credits / hours", inputType: "number", min: 1, max: 6, required: true },
+      { name: "semester", label: "Semester / term", inputType: "number", min: 1, max: 8, required: true },
+      { name: "capacity", label: "Capacity", inputType: "number", min: 1, required: true },
+      { name: "facultyId", label: preset().lead, type: "select", options: facOpts }
+    ], values, function (v) {
+      if (!v.code || !v.title) return "Code and name are required.";
+      var credits = Number(v.credits), cap = Number(v.capacity), sem = Number(v.semester);
+      if (!credits || credits < 1) return "Enter a valid value for credits.";
+      if (!sem || sem < 1 || sem > 8) return "Semester must be between 1 and 8.";
+      if (!cap || cap < 1) return "Capacity must be at least 1.";
+      var clash = db.courses.some(function (c) {
+        return c.code.toLowerCase() === v.code.toLowerCase() && (!existing || c.id !== existing.id);
+      });
+      if (clash) return "This code is already in use.";
+      var data = { code: v.code, title: v.title, credits: credits, semester: sem, capacity: cap, facultyId: v.facultyId };
+      if (existing) {
+        Object.assign(findById(db.courses, existing.id), data);
+        toast(U1() + " updated");
+      } else {
+        var c = Object.assign({ id: uid("c"), enrolled: [] }, data);
+        db.courses.push(c);
+        state.courseId = c.id;
+        toast(U1() + " added");
+      }
+      save(); render();
+      return null;
+    });
+  }
+  function viewCourses() {
+    var course = currentCourse(state.courseId);
+    state.courseId = course ? course.id : null;
+    var list = db.courses.map(function (c) {
+      var fill = Math.min(100, (c.enrolled.length / c.capacity) * 100);
+      return "<tr><td><div class=\"person\"><span class=\"tile t-b\" style=\"width:38px;height:38px;flex-basis:38px\">" + ic("book") + "</span><div><b>" + esc(c.code) + "</b><small>" + esc(c.title) + "</small></div></div></td>" +
+        "<td>" + esc(facultyName(c.facultyId)) + "</td><td class=\"num\">" + c.credits + "</td>" +
+        '<td style="min-width:170px"><div class="bar"><i style="width:' + fill.toFixed(0) + '%"></i></div>' +
+        '<div class="muted small" style="margin-top:4px">' + c.enrolled.length + " / " + c.capacity + "</div></td>" +
+        "<td>" + courseStatus(c) + '</td>' +
+        '<td><div class="row-actions"><button class="btn light sm" data-action="course-edit" data-id="' + c.id + '">Edit</button>' +
+        '<button class="btn danger sm" data-action="course-del" data-id="' + c.id + '">Delete</button></div></td></tr>';
+    }).join("");
+
+    var panel = "";
+    if (course) {
+      var rows = db.students.map(function (s, i) {
+        var on = course.enrolled.indexOf(s.id) !== -1;
+        return "<tr><td><div class=\"person\">" + avatar(s.name, i) + "<div><b>" + esc(s.name) + "</b><small>" + esc(s.roll) + "</small></div></div></td>" +
+          "<td>" + esc(s.program) + '</td><td class="num"><input type="checkbox" data-action="enroll-toggle" data-student="' + s.id + '"' +
+          (on ? " checked" : "") + ' aria-label="' + esc(preset().enrollBtn) + " " + esc(s.name) + '"></td></tr>';
+      }).join("");
+      panel = '<div class="card"><div class="card-head"><div><h2>' + esc(preset().enrollBtn) + " " + esc(PS().toLowerCase()) + " to " + esc(course.code) + "</h2>" +
+        '<p class="sub">Tick to add. Enrollment stops at capacity (' + course.capacity + ").</p></div>" +
+        '<label class="muted small" style="display:flex;gap:8px;align-items:center">' + esc(U1()) + ' <select id="enrollCourse">' +
+        db.courses.map(function (c) { return '<option value="' + c.id + '"' + (c.id === course.id ? " selected" : "") + ">" + esc(c.code) + "</option>"; }).join("") +
+        "</select></label></div>" +
+        '<div class="wrap"><table><thead><tr><th>' + esc(P1()) + "</th><th>" + esc(preset().programLabel) + '</th><th class="num">' + esc(preset().enrollVerb) + "</th></tr></thead><tbody>" +
+        (rows || '<tr><td colspan="3" class="empty">Add ' + esc(PS().toLowerCase()) + " first.</td></tr>") + "</tbody></table></div></div>";
+    }
+
+    return pageHead(US(), db.courses.length + " active", '<button class="btn" data-action="course-add">' + ic("plus") + " Add " + U1().toLowerCase() + "</button>") +
+      '<div class="card"><div class="wrap"><table><thead><tr><th>' + esc(U1()) + "</th><th>" + esc(preset().lead) + '</th><th class="num">Credits</th><th>Capacity</th><th>Status</th><th></th></tr></thead>' +
+      "<tbody>" + (list || '<tr><td colspan="6" class="empty">No ' + esc(US().toLowerCase()) + " yet.</td></tr>") + "</tbody></table></div></div>" + panel;
+  }
+
+  /* ---------- Attendance ---------- */
+  function viewAttendance() {
+    var course = currentCourse(state.courseId);
+    state.courseId = course ? course.id : null;
+    var head = pageHead("Attendance", "Mark each " + P1().toLowerCase() + " as present, late or absent. Changes save automatically.", "");
+    if (!course) return head + '<div class="card empty">Add a ' + esc(U1().toLowerCase()) + " first.</div>";
+
+    var key = course.id + "|" + state.attDate;
+    var record = db.att[key] || {};
+    var enrolled = course.enrolled.map(function (sid) { return findById(db.students, sid); }).filter(Boolean);
+    var rows = enrolled.map(function (s, i) {
+      var val = record[s.id] || "";
+      var p = studentAttPct(course.id, s.id);
+      var seg = ["P", "L", "A"].map(function (v) {
+        return '<button type="button" data-action="att-set" data-student="' + s.id + '" data-value="' + v + '" aria-pressed="' + (val === v) + '">' + v + "</button>";
+      }).join("");
+      return "<tr><td><div class=\"person\">" + avatar(s.name, i) + "<div><b>" + esc(s.name) + "</b><small>" + esc(s.roll) + "</small></div></div></td>" +
+        '<td><div class="seg" role="group" aria-label="Attendance for ' + esc(s.name) + '">' + seg + "</div></td>" +
+        '<td class="num">' + (p === null ? '<span class="muted small">No records</span>' : pill(p >= 75 ? "good" : "bad", pct(p))) + "</td></tr>";
+    }).join("");
+    var overall = courseAttPct(course.id);
+    var marked = Object.keys(record).length;
+
+    return head.replace("<div></div>", "") +
+      '<div class="stats">' +
+      stat("t-b", "calendar", "Course attendance", pct(overall), "Across all recorded classes") +
+      stat("t-g", "check", "Marked on " + fmtDate(state.attDate), marked + " / " + enrolled.length, "Students with a status") +
+      "</div>" +
+      '<div class="card"><div class="toolbar">' +
+      '<label>' + esc(U1()) + ' <select id="attCourse">' + db.courses.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === course.id ? " selected" : "") + ">" + esc(c.code + " " + c.title) + "</option>";
+      }).join("") + "</select></label>" +
+      '<label>Date <input type="date" id="attDate" value="' + esc(state.attDate) + '"></label>' +
+      '<button class="btn light sm" data-action="att-all">' + ic("check") + " Mark all present</button></div>" +
+      '<div class="wrap"><table><thead><tr><th>' + esc(P1()) + "</th><th>Status</th><th class=\"num\">Overall</th></tr></thead>" +
+      "<tbody>" + (rows || '<tr><td colspan="3" class="empty">No ' + esc(PS().toLowerCase()) + " in this " + esc(U1().toLowerCase()) + ".</td></tr>") + "</tbody></table></div></div>";
+  }
+
+  /* ---------- Grades ---------- */
+  function gradeRowHTML(course, s, i) {
+    var g = db.grades[course.id + "|" + s.id] || { a: "", m: "", f: "" };
+    var total = gradeTotal(course.id, s.id);
+    var letter = total === null ? "" : letterFor(total);
+    return "<tr><td><div class=\"person\">" + avatar(s.name, i) + "<div><b>" + esc(s.name) + "</b><small>" + esc(s.roll) + "</small></div></div></td>" +
+      '<td class="num"><input class="grade-in" type="number" min="0" max="100" step="1" value="' + esc(g.a) + '" data-grade="a" data-student="' + s.id + '" aria-label="Assignments out of 100"></td>' +
+      '<td class="num"><input class="grade-in" type="number" min="0" max="100" step="1" value="' + esc(g.m) + '" data-grade="m" data-student="' + s.id + '" aria-label="Midterm out of 100"></td>' +
+      '<td class="num"><input class="grade-in" type="number" min="0" max="100" step="1" value="' + esc(g.f) + '" data-grade="f" data-student="' + s.id + '" aria-label="Final out of 100"></td>' +
+      '<td class="num" data-total="' + s.id + '">' + (total === null ? "—" : total.toFixed(1)) + "</td>" +
+      '<td data-letter="' + s.id + '">' + (letter ? pill(gradeClass(letter), letter) : "—") + "</td></tr>";
+  }
+  function viewGrades() {
+    var course = currentCourse(state.gradeCourseId);
+    state.gradeCourseId = course ? course.id : null;
+    var head = pageHead(preset().perf, "Weights: assignments 20%, midterm 30%, final 50%.", "");
+    if (!course) return head + '<div class="card empty">Add a ' + esc(U1().toLowerCase()) + " first.</div>";
+    var enrolled = course.enrolled.map(function (sid) { return findById(db.students, sid); }).filter(Boolean);
+    var rows = enrolled.map(function (s, i) { return gradeRowHTML(course, s, i); }).join("");
+    return head +
+      '<div class="card"><div class="toolbar"><label>' + esc(U1()) + ' <select id="gradeCourse">' + db.courses.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === course.id ? " selected" : "") + ">" + esc(c.code + " " + c.title) + "</option>";
+      }).join("") + "</select></label></div>" +
+      '<div class="wrap"><table><thead><tr><th>' + esc(P1()) + '</th><th class="num">Assignments</th><th class="num">Midterm</th><th class="num">Final</th><th class="num">Total</th><th>Grade</th></tr></thead>' +
+      "<tbody>" + (rows || '<tr><td colspan="6" class="empty">No ' + esc(PS().toLowerCase()) + " in this " + esc(U1().toLowerCase()) + ".</td></tr>") + "</tbody></table></div>" +
+      '<p class="sub" style="margin-top:12px">Enter marks out of 100. The total and grade appear once all three are filled.</p></div>';
+  }
+
+  /* ---------- Settings ---------- */
+  function viewSettings() {
+    var opts = Object.keys(PRESETS).map(function (k) {
+      return '<option value="' + k + '"' + (k === db.settings.preset ? " selected" : "") + ">" + esc(PRESETS[k].name) + "</option>";
+    }).join("");
+    return pageHead("Settings", "Set up the system for your organization.", "") +
+      '<div class="card"><h2>Organization</h2><p class="sub" style="margin-bottom:16px">The type you choose renames labels across the system, for example Students or Employees, and Courses or Projects.</p>' +
+      '<form id="settingsForm"><div class="form-grid">' +
+      '<label>Organization name<input name="orgName" value="' + esc(db.settings.orgName) + '" required></label>' +
+      '<label>Organization type<select name="preset">' + opts + "</select></label>" +
+      '<label>Administrator name<input name="adminName" value="' + esc(db.settings.adminName) + '" required></label>' +
+      "</div><div class=\"form-actions\"><button class=\"btn\" type=\"submit\">Save settings</button></div></form></div>" +
+      '<div class="card"><h2>Data</h2><p class="sub" style="margin-bottom:16px">Export a backup file and import it on any device. All data stays in this browser until you export it.</p>' +
+      '<div class="row-actions left"><button class="btn light" data-action="export">' + ic("download") + " Export backup</button>" +
+      '<button class="btn light" data-action="import">' + ic("upload") + " Import backup</button>" +
+      '<button class="btn danger" data-action="reset">Reset sample data</button></div></div>';
+  }
+
+  /* ---------- Dashboard ---------- */
+  function stat(tone, icon, label, value, sub) {
+    return '<div class="card stat"><span class="tile ' + tone + '">' + ic(icon) + "</span><div><div class=\"l\">" + esc(label) +
+      '</div><div class="v">' + esc(value) + "</div>" + (sub ? '<div class="s">' + esc(sub) + "</div>" : "") + "</div></div>";
+  }
+  function pageHead(title, sub, actions) {
+    return '<div class="page-head"><div><h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + "</p></div>" +
+      (actions ? '<div class="row-actions">' + actions + "</div>" : "") + "</div>";
+  }
+  function viewDashboard() {
+    var latest = latestDate();
+    var pres = 0, tot = 0, late = 0;
+    if (latest) {
+      Object.keys(db.att).forEach(function (k) {
+        if (k.split("|")[1] !== latest) return;
+        var r = db.att[k];
+        Object.keys(r).forEach(function (s) { tot++; if (r[s] !== "A") pres++; if (r[s] === "L") late++; });
+      });
+    }
+    var attToday = tot ? (pres / tot) * 100 : null;
+    var enrolledSet = {};
+    db.courses.forEach(function (c) { c.enrolled.forEach(function (s) { enrolledSet[s] = true; }); });
+    var depts = {};
+    db.faculty.forEach(function (f) { if (f.dept) depts[f.dept] = true; });
+    var fill = db.courses.length
+      ? db.courses.reduce(function (a, c) { return a + Math.min(1, c.enrolled.length / c.capacity); }, 0) / db.courses.length * 100
+      : 0;
+
+    var hero = '<section class="card hero"><div><h1>' + greeting() + ", " + esc(db.settings.adminName) + '</h1><p class="sub">' +
+      esc(db.settings.orgName) + " · " + esc(longToday()) + "</p></div>" +
+      '<div class="hero-actions">' +
+      '<button class="btn" data-view="attendance">' + ic("calendar") + " Mark attendance</button>" +
+      '<button class="btn light" data-action="student-add">' + ic("plus") + " Add " + esc(P1().toLowerCase()) + "</button>" +
+      '<button class="btn light" data-view="courses">' + ic("book") + " Manage " + esc(US().toLowerCase()) + "</button>" +
+      '<button class="btn light" data-view="grades">' + ic("clipboard") + " Enter " + esc(preset().perf.toLowerCase()) + "</button>" +
+      "</div></section>";
+
+    var stats = '<div class="stats">' +
+      stat("t-b", "users", PS(), String(db.students.length), Object.keys(enrolledSet).length + " in at least one " + U1().toLowerCase()) +
+      stat("t-p", "briefcase", SS(), String(db.faculty.length), Object.keys(depts).length + " departments") +
+      stat("t-t", "book", US(), String(db.courses.length), Math.round(fill) + "% seats filled") +
+      stat("t-g", "calendar", "Attendance (latest)", pct(attToday), latest ? late + " late on " + fmtDate(latest) : "No records yet") +
+      "</div>";
+
+    var courseRows = db.courses.map(function (c) {
+      var ca = courseAttPct(c.id);
+      return "<tr><td><div class=\"person\"><span class=\"tile t-b\" style=\"width:38px;height:38px;flex-basis:38px\">" + ic("book") + "</span><div><b>" + esc(c.code) + "</b><small>" + esc(c.title) + "</small></div></div></td>" +
+        "<td>" + esc(facultyName(c.facultyId)) + "</td>" +
+        '<td class="num">' + c.enrolled.length + " / " + c.capacity + "</td>" +
+        '<td style="min-width:140px"><div class="bar"><i style="width:' + (ca === null ? 0 : Math.round(ca)) + '%"></i></div><div class="muted small">' + pct(ca) + "</div></td>" +
+        "<td>" + courseStatus(c) + "</td></tr>";
+    }).join("");
+
+    var people = db.students.slice(0, 6).map(function (s, i) {
+      var ls = latestStatus(s.id);
+      return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">' +
+        avatar(s.name, i) +
+        '<div style="flex:1;min-width:0"><b style="font-weight:600">' + esc(s.name) + '</b><div class="muted small">' + esc(s.roll) +
+        (ls ? " · " + esc(fmtDate(ls.date)) : "") + "</div></div>" +
+        (ls ? attStatusPill(ls.status) : pill("", "No record")) + "</div>";
+    }).join("");
+
+    return hero + stats +
+      '<div class="two"><section class="card"><div class="card-head"><div><h2>' + esc(US()) + ' overview</h2><p class="sub">Enrollment, teacher and attendance by ' + esc(U1().toLowerCase()) + '</p></div>' +
+      '<button class="link" data-view="courses">View all ' + esc(US().toLowerCase()) + " →</button></div>" +
+      '<div class="wrap"><table><thead><tr><th>' + esc(U1()) + "</th><th>" + esc(preset().lead) + '</th><th class="num">' + esc(preset().enrollVerb) + '</th><th>Attendance</th><th>Status</th></tr></thead><tbody>' +
+      (courseRows || '<tr><td colspan="5" class="empty">No ' + esc(US().toLowerCase()) + " yet.</td></tr>") + "</tbody></table></div></section>" +
+      '<section class="card"><div class="card-head"><div><h2>Recent attendance</h2><p class="sub">Latest status of each ' + esc(P1().toLowerCase()) + '</p></div>' +
+      '<button class="link" data-view="attendance">Open →</button></div>' +
+      (people || '<p class="empty">No ' + esc(PS().toLowerCase()) + " yet.</p>") + "</section></div>";
+  }
+
+  /* ---------- Shell ---------- */
+  function navItems() {
+    return [
+      { group: "Main", items: [["dashboard", "Dashboard", "grid"]] },
+      { group: "People", items: [["students", PS(), "users"], ["faculty", SS(), "briefcase"]] },
+      { group: preset().groupAcademic, items: [["courses", US(), "book"], ["attendance", "Attendance", "calendar"], ["grades", preset().perf, "clipboard"]] },
+      { group: "System", items: [["settings", "Settings", "settings"]] }
+    ];
+  }
+  function viewTitle(v) {
+    var f = { dashboard: "Dashboard", students: PS(), faculty: SS(), courses: US(), attendance: "Attendance", grades: preset().perf, settings: "Settings" };
+    return f[v] || "Dashboard";
+  }
+  function shell() {
+    var nav = navItems().map(function (g) {
+      return '<div class="nav-h">' + esc(g.group) + "</div>" + '<nav class="nav" aria-label="' + esc(g.group) + '">' +
+        g.items.map(function (it) {
+          return '<button data-view="' + it[0] + '"' + (state.view === it[0] ? ' aria-current="page"' : "") + ">" + ic(it[2]) + esc(it[1]) + "</button>";
+        }).join("") + "</nav>";
+    }).join("");
+
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var init = initials(db.settings.adminName);
+    var side = '<aside><div class="brand"><span class="brand-mark">' + ic("grid") + '</span><div><b>' + esc(db.settings.orgName) + "</b><small>" + esc(preset().name) + " management</small></div></div>" +
+      '<div class="nav-wrap">' + nav + "</div>" +
+      '<div class="side-user"><span class="avatar av-1">' + esc(init) + "</span><div><b>" + esc(db.settings.adminName) + "</b><small>Administrator</small></div></div></aside>";
+
+    var top = '<header class="topbar"><div class="crumb">Home / <b>' + esc(viewTitle(state.view)) + '</b></div>' +
+      '<label class="gsearch">' + ic("search") + '<input id="gSearch" type="search" placeholder="Search ' + esc(PS().toLowerCase()) + ', press Enter" aria-label="Search"></label>' +
+      '<div class="tb-actions">' +
+      '<button class="icon-btn" data-action="quick-add" title="Add ' + esc(P1().toLowerCase()) + '" aria-label="Add ' + esc(P1().toLowerCase()) + '">' + ic("plus") + "</button>" +
+      '<button class="icon-btn" data-action="theme" title="Toggle theme" aria-label="Toggle theme">' + ic(dark ? "sun" : "moon") + "</button>" +
+      "</div></header>";
+
+    var main = '<main class="shell"><div class="content">' + page() + "</div></main>";
+    return side + '<div class="shell">' + top + '<div class="content">' + page() + "</div></div>";
+  }
+  function page() {
+    var fn = {
+      dashboard: viewDashboard, students: viewStudents, faculty: viewFaculty,
+      courses: viewCourses, attendance: viewAttendance, grades: viewGrades, settings: viewSettings
+    }[state.view];
+    return fn();
+  }
+
+  function render() {
+    $("#app").innerHTML = shell();
+    document.title = db.settings.orgName + " · " + viewTitle(state.view);
+  }
+
+  /* ---------- Theme ---------- */
+  function applyTheme(mode) {
+    if (mode === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (e) { /* default light */ }
+
+  /* ---------- Events ---------- */
+  var app = $("#app");
+
+  app.addEventListener("click", function (e) {
+    var nav = e.target.closest("[data-view]");
+    if (nav) {
+      state.view = nav.getAttribute("data-view");
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    var b = e.target.closest("[data-action]");
+    if (!b || b.tagName === "INPUT") return;
+    var action = b.getAttribute("data-action");
+    var id = b.getAttribute("data-id");
+
+    if (action === "quick-add" || action === "student-add") return openStudentForm(null);
+    if (action === "student-edit") return openStudentForm(findById(db.students, id));
+    if (action === "student-del") {
+      var st = findById(db.students, id);
+      return openConfirm("Delete " + P1().toLowerCase() + "?", st.name + " will also be removed from every " + U1().toLowerCase() + ".", "Delete", function () {
+        db.students = db.students.filter(function (s) { return s.id !== id; });
+        db.courses.forEach(function (c) { c.enrolled = c.enrolled.filter(function (x) { return x !== id; }); });
+        save(); render(); toast(P1() + " deleted");
+      });
+    }
+
+    if (action === "faculty-add") return openFacultyForm(null);
+    if (action === "faculty-edit") return openFacultyForm(findById(db.faculty, id));
+    if (action === "faculty-del") {
+      var fa = findById(db.faculty, id);
+      return openConfirm("Delete " + S1().toLowerCase() + "?", fa.name + " will be unassigned from their " + US().toLowerCase() + ".", "Delete", function () {
+        db.faculty = db.faculty.filter(function (f) { return f.id !== id; });
+        db.courses.forEach(function (c) { if (c.facultyId === id) c.facultyId = ""; });
+        save(); render(); toast(S1() + " deleted");
+      });
+    }
+
+    if (action === "course-add") return openCourseForm(null);
+    if (action === "course-edit") return openCourseForm(findById(db.courses, id));
+    if (action === "course-del") {
+      var co = findById(db.courses, id);
+      return openConfirm("Delete " + U1().toLowerCase() + "?", co.code + " " + co.title + " along with its attendance and grades will be removed.", "Delete", function () {
+        db.courses = db.courses.filter(function (c) { return c.id !== id; });
+        Object.keys(db.att).forEach(function (k) { if (k.indexOf(id + "|") === 0) delete db.att[k]; });
+        Object.keys(db.grades).forEach(function (k) { if (k.indexOf(id + "|") === 0) delete db.grades[k]; });
+        state.courseId = db.courses[0] ? db.courses[0].id : null;
+        state.gradeCourseId = state.courseId;
+        save(); render(); toast(U1() + " deleted");
+      });
+    }
+
+    if (action === "att-set") {
+      var c1 = currentCourse(state.courseId);
+      var k1 = c1.id + "|" + state.attDate;
+      db.att[k1] = db.att[k1] || {};
+      db.att[k1][b.getAttribute("data-student")] = b.getAttribute("data-value");
+      save(); render();
+      return;
+    }
+    if (action === "att-all") {
+      var c2 = currentCourse(state.courseId);
+      var k2 = c2.id + "|" + state.attDate;
+      db.att[k2] = db.att[k2] || {};
+      c2.enrolled.forEach(function (sid) { db.att[k2][sid] = "P"; });
+      save(); render(); toast("All marked present");
+      return;
+    }
+
+    if (action === "theme") {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* ignore */ }
+      render();
+      return;
+    }
+
+    if (action === "export") {
+      var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-" + todayISO() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast("Backup exported");
+      return;
+    }
+    if (action === "import") { $("#importFile").click(); return; }
+    if (action === "reset") {
+      return openConfirm("Reset all data?", "This replaces every record with the sample data. Export a backup first if you need the current data.", "Reset", function () {
+        db = seed();
+        state.courseId = db.courses[0].id;
+        state.gradeCourseId = db.courses[0].id;
+        save(); render(); toast("Sample data restored");
+      });
+    }
+  });
+
+  app.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.id === "sSearch") { state.sQuery = t.value; $("#sBody").innerHTML = studentRows(); }
+    if (t.id === "fSearch") { state.fQuery = t.value; $("#fBody").innerHTML = facultyRows(); }
+  });
+
+  app.addEventListener("keydown", function (e) {
+    if (e.target.id === "gSearch" && e.key === "Enter") {
+      state.sQuery = e.target.value.trim();
+      state.sProgram = "";
+      state.view = "students";
+      render();
+    }
+  });
+
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "sProgram") { state.sProgram = t.value; render(); return; }
+    if (t.id === "attCourse") { state.courseId = t.value; render(); return; }
+    if (t.id === "attDate") { if (t.value) state.attDate = t.value; render(); return; }
+    if (t.id === "enrollCourse") { state.courseId = t.value; render(); return; }
+    if (t.id === "gradeCourse") { state.gradeCourseId = t.value; render(); return; }
+
+    if (t.getAttribute("data-action") === "enroll-toggle") {
+      var course = currentCourse(state.courseId);
+      var sid = t.getAttribute("data-student");
+      var idx = course.enrolled.indexOf(sid);
+      if (t.checked) {
+        if (course.enrolled.length >= course.capacity) {
+          t.checked = false;
+          toast(US() + " is full");
+          return;
+        }
+        if (idx === -1) course.enrolled.push(sid);
+        toast(preset().enrollVerb);
+      } else if (idx !== -1) {
+        course.enrolled.splice(idx, 1);
+        toast("Removed");
+      }
+      save(); render();
+      return;
+    }
+
+    if (t.hasAttribute("data-grade")) {
+      var gc = currentCourse(state.gradeCourseId);
+      var stu = t.getAttribute("data-student");
+      var field = t.getAttribute("data-grade");
+      var val = "";
+      if (t.value !== "") {
+        var n = Number(t.value);
+        if (isNaN(n)) { t.value = ""; }
+        else { n = Math.max(0, Math.min(100, n)); val = String(n); t.value = val; }
+      }
+      var key = gc.id + "|" + stu;
+      db.grades[key] = db.grades[key] || { a: "", m: "", f: "" };
+      db.grades[key][field] = val;
+      save();
+      var total = gradeTotal(gc.id, stu);
+      var totalCell = document.querySelector('[data-total="' + stu + '"]');
+      var letterCell = document.querySelector('[data-letter="' + stu + '"]');
+      if (totalCell) totalCell.textContent = total === null ? "—" : total.toFixed(1);
+      if (letterCell) {
+        var letter = total === null ? "" : letterFor(total);
+        letterCell.innerHTML = letter ? pill(gradeClass(letter), letter) : "—";
+      }
+    }
+  });
+
+  app.addEventListener("submit", function (e) {
+    if (e.target.id !== "settingsForm") return;
+    e.preventDefault();
+    var f = e.target;
+    var name = f.elements.orgName.value.trim();
+    var admin = f.elements.adminName.value.trim();
+    if (!name || !admin) { toast("Fill in both names"); return; }
+    db.settings.orgName = name;
+    db.settings.adminName = admin;
+    db.settings.preset = f.elements.preset.value;
+    save(); render(); toast("Settings saved");
+  });
+
+  $("#importFile").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.students) || !Array.isArray(data.courses) || !Array.isArray(data.faculty)) {
+          toast("This file is not a valid backup");
+          return;
+        }
+        db = normalize(data);
+        state.courseId = db.courses[0] ? db.courses[0].id : null;
+        state.gradeCourseId = state.courseId;
+        save(); render(); toast("Backup imported");
+      } catch (err) {
+        toast("Could not read this file");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- Start ---------- */
+  render();
+})();
+</script>
+</body>
+</html>
